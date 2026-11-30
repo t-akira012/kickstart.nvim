@@ -299,6 +299,11 @@ end, { desc = '[/] Fuzzily search in current buffer' })
 
 -- プロジェクト検索
 vim.keymap.set('n', '<Leader>p', telescope_project_find, { desc = 'Search [P]roject' })
+-- tmux routes p to F9/F10 for host clipboard paste, including after Leader.
+if vim.env.TMUX then
+  vim.keymap.set('n', '<Leader><F9>', telescope_project_find, { desc = 'Search [P]roject' })
+  vim.keymap.set('n', '<Leader><F10>', telescope_project_find, { desc = 'Search [P]roject' })
+end
 -- Git Statusで差分があるファイルを検索
 vim.keymap.set('n', '<Leader>f', require('telescope.builtin').git_status, { desc = 'Search Git [F]iles Status' })
 
