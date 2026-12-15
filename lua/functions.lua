@@ -108,9 +108,30 @@ local paste_image = function(opts)
 end
 vim.api.nvim_create_user_command('PasteImage', paste_image, { nargs = '?' })
 h.nmap('<Leader>S', '<CMD>PasteImage<CR>')
-h.imap('<C-v>', '<ESC><CMD>PasteImage<CR>')
-if vim.fn.has 'mac' == 1 and vim.env.TMUX and (vim.env.SSH_CONNECTION or vim.env.SSH_CLIENT) then
-  h.imap('<M-j>', '<ESC><CMD>PasteImage mac<CR>')
+
+local function default_image_source()
+  if vim.fn.has 'mac' == 1 then
+    if vim.env.SSH_CONNECTION or vim.env.SSH_CLIENT then
+      return 'mac'
+    end
+    if vim.env.TMUX_PANE then
+      -- A pane may have started before an SSH client attached to its session.
+      local output = vim.fn.systemlist { 'tmux', 'show-environment', '-t', vim.env.TMUX_PANE, 'SSH_CONNECTION' }
+      if vim.v.shell_error == 0 and output[1] and output[1]:match '^SSH_CONNECTION=.+$' then
+        return 'mac'
+      end
+    end
+  end
+  return 'local'
+end
+
+local function paste_default_image_keys()
+  return '<Esc><Cmd>PasteImage ' .. default_image_source() .. '<CR>'
+end
+
+vim.keymap.set('i', '<C-v>', paste_default_image_keys, { expr = true, desc = 'Paste image' })
+if vim.env.TMUX then
+  vim.keymap.set('i', '<M-j>', paste_default_image_keys, { expr = true, desc = 'Paste image' })
   h.imap('<M-J>', '<ESC><CMD>PasteImage windows<CR>')
   for _, mode in ipairs { 'n', 'x', 'c', 's', 't' } do
     vim.keymap.set(mode, '<M-j>', '<C-v>')
